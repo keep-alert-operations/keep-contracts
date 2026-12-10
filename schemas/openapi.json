@@ -11776,6 +11776,21 @@
               }
             ],
             "title": "Edits"
+          },
+          "selected_alert_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Alert Ids"
           }
         },
         "additionalProperties": false,
@@ -15562,6 +15577,21 @@
                 "type": "null"
               }
             ]
+          },
+          "selected_alert_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Alert Ids"
           }
         },
         "additionalProperties": false,

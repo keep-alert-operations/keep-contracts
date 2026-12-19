@@ -10,7 +10,10 @@ from keep.shared.errors import AppError
 RETRY_ID = re.compile(r"[A-Za-z0-9._:-]{1,128}\Z")
 V1 = {"application", "object", "node_name", "message", "operator", "time_created", "severity"}
 V2 = {"application", "component", "message", "severity", "status", "site", "impact", "runbook_url"}
-OPTIONAL = {"v1": {"key_field"}, "v2": {"node_name", "time_created", "name"}}
+OPTIONAL = {"v1": {"key_field"}, "v2": {"node_name", "time_created", "name", "environment"}}
+# REV-85: where a v2 alert comes from; left out means production.
+ENVIRONMENTS = ("production", "integration", "stage", "development", "test")
+DEFAULT_ENVIRONMENT = "production"
 IDENTIFIERS = {
     "application",
     "object",
@@ -174,6 +177,12 @@ def validate_native(payload, version, raw):
         version == "v2" and payload["status"] not in {"firing", "resolved", "suspended"}
     ):
         raise AppError("invalid_enum", "Invalid severity or status.")
+    if "environment" in payload and payload["environment"] not in ENVIRONMENTS:
+        raise AppError(
+            "invalid_enum",
+            "Environment must be production, integration, stage, development or test.",
+            fields=[{"path": "environment"}],
+        )
     if "time_created" in payload:
         try:
             native_time(payload["time_created"])
@@ -230,8 +239,18 @@ def identity(payload, version, operator_id=None):
         # A supplied name is the tenth input under identity format 2 (REV-54);
         # unnamed deliveries keep format 1, so their existing keys are unchanged.
         named = "name" in payload
-        if named:
+        # Any environment but production selects format 3, whose tenth input is the
+        # name or null and eleventh the environment (REV-85). Production, sent or left
+        # out, keeps formats 1 and 2, so existing keys are unchanged.
+        environment = payload.get("environment", DEFAULT_ENVIRONMENT)
+        if environment != DEFAULT_ENVIRONMENT:
+            fields += [payload.get("name"), environment]
+            identity_format = 3
+        elif named:
             fields.append(payload["name"])
+            identity_format = 2
+        else:
+            identity_format = 1
         encoded = (
             "["
             + ",".join(
@@ -240,7 +259,7 @@ def identity(payload, version, operator_id=None):
             )
             + "]"
         )
-        material = f"alerts:v2:identity:{2 if named else 1}\n".encode() + encoded.encode()
+        material = f"alerts:v2:identity:{identity_format}\n".encode() + encoded.encode()
         key = hashlib.sha256(material).hexdigest()
     return key, hashlib.sha256(key.encode()).digest(), material
 

@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 import re
 
 from keep.ingestion.native import (
+    ENVIRONMENTS,
     LIMITS,
     canonical,
     format_native_time,
@@ -158,6 +159,17 @@ def map_webhook(raw: bytes, routing: OperatorRouting) -> list[MappedMember]:
             )
             if "node_name" in labels:
                 payload["node_name"] = labels["node_name"]
+            # REV-85: the environment label; left out means production. A value
+            # outside the five refuses the member, naming the label.
+            if "environment" in labels:
+                if labels["environment"] not in ENVIRONMENTS:
+                    raise AppError(
+                        "invalid_enum",
+                        "Grafana environment label must be production, integration, "
+                        "stage, development or test",
+                        fields=[{"path": "labels.environment"}],
+                    )
+                payload["environment"] = labels["environment"]
             # Grafana sets alertname to the mandatory rule title (REV-54).
             if "alertname" not in labels:
                 raise AppError(

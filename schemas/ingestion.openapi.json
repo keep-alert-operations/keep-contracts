@@ -999,6 +999,19 @@
                         "maxLength": 256,
                         "minLength": 1
                       },
+                      "environment": {
+                        "type": "string",
+                        "enum": [
+                          "production",
+                          "integration",
+                          "stage",
+                          "development",
+                          "test"
+                        ],
+                        "maxLength": 256,
+                        "minLength": 1,
+                        "default": "production"
+                      },
                       "impact": {
                         "type": "string",
                         "maxLength": 4096,
@@ -1087,6 +1100,19 @@
                                   "type": "string",
                                   "maxLength": 256,
                                   "minLength": 1
+                                },
+                                "environment": {
+                                  "type": "string",
+                                  "enum": [
+                                    "production",
+                                    "integration",
+                                    "stage",
+                                    "development",
+                                    "test"
+                                  ],
+                                  "maxLength": 256,
+                                  "minLength": 1,
+                                  "default": "production"
                                 },
                                 "impact": {
                                   "type": "string",

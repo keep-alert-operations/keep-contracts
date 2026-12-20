@@ -156,3 +156,26 @@ def test_alertname_label_is_the_required_alert_name():
     error = map_webhook(body(alert), OperatorRouting("Payments"))[0].error
     assert error["code"] == "invalid_fields"
     assert error["fields"] == [{"path": "labels.alertname"}]
+
+
+@pytest.mark.parametrize("value", ["production", "integration", "stage", "development", "test"])
+def test_environment_label_becomes_the_environment(value):
+    """Requirements: operator operations 18; alert operations 1, 5 (REV-85)."""
+    alert = member()
+    alert["labels"]["environment"] = value
+    mapped = map_webhook(body(alert), OperatorRouting("Payments"))[0]
+    assert mapped.error is None
+    assert mapped.payload["environment"] == value
+    assert "environment" not in map_webhook(body(member()), OperatorRouting("Payments"))[0].payload
+
+
+@pytest.mark.parametrize("value", ["prod", "Stage", "staging", ""])
+def test_environment_label_outside_the_five_refuses_only_that_member(value):
+    """Requirements: operator operations 18 (REV-85, user decision Q1 of 2026-12-19)."""
+    invalid = member()
+    invalid["labels"]["environment"] = value
+    mapped = map_webhook(body(member(), invalid, member()), OperatorRouting("Payments"))
+    assert mapped[0].payload and mapped[2].payload
+    assert mapped[1].payload is None
+    assert mapped[1].error["code"] == "invalid_enum"
+    assert mapped[1].error["fields"] == [{"path": "labels.environment"}]

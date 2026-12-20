@@ -1,6 +1,6 @@
 """Schemas for the exact native field inventory; parsing preserves original object bytes."""
 
-from keep.ingestion.native import V1, V2, OPTIONAL, LIMITS
+from keep.ingestion.native import V1, V2, OPTIONAL, LIMITS, ENVIRONMENTS
 
 
 def admission_responses():
@@ -83,6 +83,8 @@ def native_schema(version):
     }
     if version == "v2":
         properties["status"]["enum"] = ["firing", "suspended", "resolved"]
+        properties["environment"]["enum"] = list(ENVIRONMENTS)
+        properties["environment"]["default"] = "production"
     return {
         "type": "object",
         "additionalProperties": False,

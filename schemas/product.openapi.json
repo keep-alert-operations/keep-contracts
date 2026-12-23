@@ -6407,6 +6407,56 @@
         }
       }
     },
+    "/api/tenants/{tenant_id}/incidents/move-to-new": {
+      "post": {
+        "tags": [
+          "incidents"
+        ],
+        "summary": "Move To New",
+        "operationId": "move_to_new_api_tenants__tenant_id__incidents_move_to_new_post",
+        "parameters": [
+          {
+            "name": "tenant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentMoveToNew"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/tenants/{tenant_id}/incidents/{incident_id}/notes": {
       "post": {
         "tags": [
@@ -11825,6 +11875,65 @@
           "alert_ids"
         ],
         "title": "IncidentMove"
+      },
+      "IncidentMoveToNew": {
+        "properties": {
+          "command_id": {
+            "type": "string",
+            "title": "Command Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 10000,
+            "title": "Description",
+            "default": ""
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Severity"
+          },
+          "alert_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Alert Ids"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "source_revision": {
+            "type": "string",
+            "title": "Source Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "command_id",
+          "title",
+          "severity",
+          "alert_ids",
+          "source_id",
+          "source_revision"
+        ],
+        "title": "IncidentMoveToNew",
+        "description": "Create an incident and move alerts into it from the one that owns them (REV-90)."
       },
       "IncidentPage": {
         "properties": {

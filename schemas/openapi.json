@@ -14115,6 +14115,17 @@
           },
           "context": {
             "$ref": "#/components/schemas/ScreenContext"
+          },
+          "replaces_message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaces Message Id"
           }
         },
         "additionalProperties": false,
